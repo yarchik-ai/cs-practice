@@ -37,7 +37,9 @@ def plot_months(months, folder):
     ax.margins(y=0.14)
     for m, value in months.items():
         if value is not None:
-            ax.annotate(f"{value:.2f}", (m, value), xytext=(0, 12 if value >= 0 else -20),
+            offset = {5: (0, -20), 8: (24, 0), 11: (-12, 12)}
+            default = (0, 12 if value >= 0 else -20)
+            ax.annotate(f"{value:.2f}", (m, value), xytext=offset.get(m, default),
                         textcoords="offset points", ha="center", color=DARK)
     save(fig, folder / "monthly_delays.png")
 
