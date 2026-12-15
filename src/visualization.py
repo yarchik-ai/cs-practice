@@ -54,3 +54,27 @@ def plot_carriers(carriers, folder):
     ax.margins(x=0.015, y=0.14)
     ax.set_ylim(bottom=0)
     save(fig, folder / "carrier_delays.png")
+
+
+def plot_distribution(values, folder):
+    fig, ax = canvas("Распределение задержек прибытия",
+                     "Задержка прибытия, мин  •  Ширина интервала — 10 минут",
+                     "Количество рейсов (логарифмическая шкала)")
+    # Логарифмическая шкала позволяет увидеть даже единичные опоздания.
+    if values.size:
+        start = (values.min() // 10) * 10 - 5
+        bins = np.arange(start, values.max() + 11, 10)
+        ax.hist(values, bins=bins, color=BLUE, rwidth=0.9)
+        ax.set_yscale("log")
+        ax.set_ylim(bottom=0.7)
+    ax.axvline(15, color=DARK, lw=2, ls="--", label="Порог задержки — 15 мин")
+    ax.legend(frameon=False, fontsize=12)
+    save(fig, folder / "delay_distribution.png")
+
+
+def plot_distance(table, folder):
+    fig, ax = canvas("Зависимость задержки прибытия от расстояния полёта",
+                     "Расстояние, мили", "Задержка прибытия, мин")
+    ax.scatter(table[:, 0], table[:, 1], s=10, color=BLUE, alpha=0.32, linewidths=0)
+    ax.axhline(0, color=SLATE, lw=0.8)
+    save(fig, folder / "distance_vs_delay.png")
