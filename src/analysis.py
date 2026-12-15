@@ -76,3 +76,45 @@ def airport_lines(rows):
         lines.append(f"{code} | {s['total']} | {fmt(s['dep'])} | {fmt(s['arr'])} | "
                      f"{fmt(s['percent'])} | {s['departures']} / {s['valid']}")
     return lines
+
+
+MONTHS = ["Янв", "Фев", "Мар", "Апр", "Май", "Июн",
+          "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек"]
+
+
+def monthly_delays(rows):
+    groups = grouped(rows, "month")
+    return {m: groups.get(m, {}).get("arr") for m in range(1, 13)}
+
+
+def month_lines(months):
+    lines = ["", "Средняя задержка прибытия по месяцам, мин"]
+    known = []
+    for m, delay in months.items():
+        lines.append(f"{MONTHS[m - 1]}: {fmt(delay)}")
+        if delay is not None:
+            known.append(m)
+    if known:
+        peak = max(known, key=months.get)
+        lines.append(f"Максимум: {MONTHS[peak - 1]}, {fmt(months[peak])} мин")
+    return lines
+
+
+def analyze(rows):
+    s = statistics(rows)
+    diff = changes(rows)
+    lines = [
+        f"Прочитано рейсов: {s['total']}",
+        f"Средняя задержка вылета: {fmt(s['dep'])} мин (известно {s['departures']})",
+        f"Средняя задержка прибытия: {fmt(s['arr'])} мин (известно {s['valid']})",
+        f"Прибытие с задержкой от 15 минут: {s['delayed']} ({fmt(s['percent'])} %)",
+        f"Среднее изменение в пути: {fmt(average(diff))} мин (пар: {len(diff)})",
+        "", "Пропуски по столбцам"
+    ]
+    if rows:
+        for key in rows[0]:
+            lines.append(f"{key}: {len(rows) - len(column(rows, key))}")
+    lines += carrier_lines(grouped(rows, "carrier"))
+    lines += airport_lines(rows)
+    lines += month_lines(monthly_delays(rows))
+    return "\n".join(lines)
